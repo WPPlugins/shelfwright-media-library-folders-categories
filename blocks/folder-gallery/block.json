@@ -1,0 +1,30 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "shelfwright/folder-gallery",
+	"version": "1.0.0",
+	"title": "Folder gallery",
+	"category": "media",
+	"icon": "format-gallery",
+	"description": "A gallery of the images in a Media Library folder. New images in the folder appear automatically.",
+	"keywords": [ "gallery", "folder", "media", "category", "images" ],
+	"textdomain": "shelfwright-media-library-folders-categories",
+	"attributes": {
+		"folder": { "type": "number", "default": 0 },
+		"columns": { "type": "number", "default": 3 },
+		"size": { "type": "string", "default": "medium" },
+		"link": { "type": "string", "default": "file" },
+		"orderby": { "type": "string", "default": "menu_order" },
+		"order": { "type": "string", "default": "ASC" },
+		"limit": { "type": "number", "default": 0 },
+		"subfolders": { "type": "boolean", "default": false }
+	},
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ],
+		"spacing": { "margin": true }
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}

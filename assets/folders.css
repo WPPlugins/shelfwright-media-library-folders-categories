@@ -1,0 +1,432 @@
+/* Shelfwright folder tree and helpers. Follows the WordPress admin look. */
+
+.shelfwright-layout {
+	display: flex;
+	align-items: flex-start;
+}
+.shelfwright-layout > .wrap {
+	flex: 1;
+	min-width: 0;
+	margin-left: 16px;
+}
+.shelfwright-tree {
+	position: sticky;
+	top: 42px;
+	flex: none;
+	box-sizing: border-box;
+	width: var(--shelfwright-width, 260px);
+	max-height: calc(100vh - 52px);
+	margin: 10px 0 20px;
+	padding: 12px 10px 10px;
+	overflow: auto;
+	border: 1px solid #c3c4c7;
+	border-radius: 8px;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+body.shelfwright-dragging .shelfwright-tree {
+	border-color: #2271b1;
+	box-shadow: 0 0 0 3px rgba(34, 113, 177, 0.18);
+}
+.shelfwright-tree__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin: 0 2px 10px;
+}
+.shelfwright-tree__head h2 {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 600;
+}
+.shelfwright-new.button {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	min-height: 30px;
+	padding: 0 10px 0 6px;
+}
+.shelfwright-new .dashicons {
+	width: 18px;
+	height: 18px;
+	font-size: 18px;
+}
+.shelfwright-tree__tools:empty {
+	display: none;
+}
+.shelfwright-tree__tools {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0 2px 10px;
+}
+.shelfwright-search {
+	box-sizing: border-box;
+	width: 100%;
+	margin: 0 0 8px;
+}
+.shelfwright-list,
+.shelfwright-list ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.shelfwright-list ul {
+	padding-left: 16px;
+}
+.shelfwright-list li {
+	margin: 0;
+}
+.shelfwright-sep {
+	height: 1px;
+	margin: 6px 4px !important;
+	background: #f0f0f1;
+}
+.shelfwright-empty {
+	padding: 8px 10px;
+	color: #646970;
+	font-size: 13px;
+}
+.shelfwright-row {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 32px;
+	padding: 0 4px 0 2px;
+	border-radius: 5px;
+	color: #1d2327;
+	cursor: pointer;
+	user-select: none;
+}
+.shelfwright-row:hover {
+	background: #f6f7f7;
+}
+/* Admin styles position some aria-hidden spans absolutely; the row lays them out itself. */
+.shelfwright-tree .shelfwright-row > span,
+.shelfwright-tree .shelfwright-row > button {
+	position: static;
+}
+.shelfwright-row:focus {
+	outline: 2px solid #2271b1;
+	outline-offset: -2px;
+}
+.shelfwright-row.is-current {
+	background: #f0f6fc;
+	box-shadow: inset 3px 0 0 #2271b1;
+	font-weight: 600;
+}
+.shelfwright-row.is-drop {
+	background: #e6f0fa;
+	outline: 2px dashed #2271b1;
+	outline-offset: -2px;
+}
+.shelfwright-row.is-before {
+	box-shadow: inset 0 2px 0 #2271b1;
+}
+.shelfwright-row.is-after {
+	box-shadow: inset 0 -2px 0 #2271b1;
+}
+.shelfwright-row.is-dragging {
+	opacity: 0.5;
+}
+.shelfwright-row > .dashicons {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	color: #646970;
+	font-size: 18px;
+}
+.shelfwright-row > .dashicons-category,
+.shelfwright-row > .dashicons-open-folder {
+	color: var(--shelfwright-color, #dba617);
+}
+.shelfwright-name {
+	overflow: hidden;
+	flex: 1;
+	min-width: 0;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.shelfwright-count {
+	flex: none;
+	min-width: 18px;
+	padding: 0 7px;
+	border-radius: 10px;
+	background: #f0f0f1;
+	color: #50575e;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 20px;
+	text-align: center;
+}
+.shelfwright-caret {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 18px;
+	height: 24px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: #646970;
+	cursor: pointer;
+}
+.shelfwright-caret::before {
+	content: "\f345";
+	font: normal 16px/1 dashicons;
+	transition: transform 0.12s;
+}
+li[aria-expanded="true"] > .shelfwright-row .shelfwright-caret::before {
+	transform: rotate(90deg);
+}
+.shelfwright-caret.is-empty::before {
+	content: "";
+}
+.shelfwright-more {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background: none;
+	color: #50575e;
+	cursor: pointer;
+	opacity: 0;
+}
+.shelfwright-row:hover .shelfwright-more,
+.shelfwright-row:focus .shelfwright-more,
+.shelfwright-row.is-current .shelfwright-more,
+.shelfwright-more:focus {
+	opacity: 1;
+}
+.shelfwright-more:hover {
+	background: #dcdcde;
+}
+.shelfwright-input {
+	flex: 1;
+	min-width: 0;
+	height: 28px;
+	min-height: 28px !important;
+	padding: 0 6px !important;
+}
+.shelfwright-hint {
+	margin: 10px 4px 0;
+	color: #646970;
+	font-size: 12px;
+	line-height: 1.5;
+}
+.shelfwright-hint:empty {
+	display: none;
+}
+.shelfwright-resize {
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	width: 6px;
+	cursor: col-resize;
+}
+.shelfwright-resize:hover {
+	background: rgba(34, 113, 177, 0.15);
+}
+.shelfwright-heading {
+	color: #50575e;
+	font-weight: 400;
+}
+
+/* Import from another plugin */
+.shelfwright-import {
+	width: 100%;
+	padding: 8px 10px;
+	border-left: 3px solid #2271b1;
+	border-radius: 0 6px 6px 0;
+	background: #f0f6fc;
+	font-size: 13px;
+}
+.shelfwright-import p {
+	margin: 0 0 6px;
+}
+.shelfwright-import__actions {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.shelfwright-import__status:empty,
+.shelfwright-import__report:empty {
+	display: none;
+}
+.shelfwright-import [hidden] {
+	/* WordPress gives .button display: inline-block, which beats the hidden attribute. */
+	display: none !important;
+}
+.shelfwright-import__more {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	font-size: 12px;
+}
+.shelfwright-import__failures {
+	max-height: 160px;
+	margin: 0 0 6px 16px;
+	overflow: auto;
+	list-style: disc;
+	color: #8a2424;
+	font-size: 12px;
+	overflow-wrap: anywhere;
+}
+
+.shelfwright-pro-line {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 8px 4px 0;
+	font-size: 12px;
+}
+.shelfwright-pro-line a {
+	flex: 1;
+	text-decoration: none;
+}
+.shelfwright-pro-line__close {
+	padding: 0 4px;
+	border: 0;
+	background: none;
+	color: #646970;
+	font-size: 16px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+/* Actions menu */
+.shelfwright-menu {
+	position: absolute;
+	z-index: 160100;
+	min-width: 170px;
+	padding: 6px;
+	border: 1px solid #c3c4c7;
+	border-radius: 6px;
+	background: #fff;
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+.shelfwright-menu button {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	padding: 7px 10px;
+	border: 0;
+	border-radius: 4px;
+	background: none;
+	color: #1d2327;
+	font-size: 13px;
+	text-align: left;
+	cursor: pointer;
+}
+.shelfwright-menu button:hover,
+.shelfwright-menu button:focus {
+	outline: none;
+	background: #f0f6fc;
+	color: #2271b1;
+}
+.shelfwright-menu .is-danger {
+	color: #b32d2e;
+}
+
+/* Toast */
+.shelfwright-toast {
+	position: fixed;
+	z-index: 170000;
+	bottom: 24px;
+	left: 50%;
+	max-width: min(560px, calc(100vw - 32px));
+	padding: 10px 16px;
+	border-radius: 6px;
+	background: #1d2327;
+	color: #fff;
+	font-size: 13px;
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+	opacity: 0;
+	transform: translate(-50%, 12px);
+	transition: opacity 0.15s, transform 0.15s;
+	pointer-events: none;
+}
+.shelfwright-toast.is-on {
+	opacity: 1;
+	transform: translate(-50%, 0);
+}
+.shelfwright-toast.is-error {
+	background: #8a2424;
+}
+
+/* Drag badge for several files */
+.shelfwright-drag {
+	position: absolute;
+	top: -1000px;
+	left: -1000px;
+	padding: 4px 12px;
+	border-radius: 999px;
+	background: #2271b1;
+	color: #fff;
+	font: 600 13px/1.6 -apple-system, "Segoe UI", sans-serif;
+}
+
+/* Dragging files or folders inside the library is not an upload: keep WordPress' upload overlay away. */
+body.shelfwright-dragging .uploader-window {
+	display: none !important;
+}
+
+/* Grid and list items that can be dragged */
+.attachments-browser li.attachment[draggable="true"],
+#the-list tr[draggable="true"] {
+	cursor: grab;
+}
+
+/* Attachment details */
+.shelfwright-field {
+	max-height: 190px;
+	overflow: auto;
+	padding: 4px 0;
+}
+.shelfwright-field label {
+	display: block;
+	margin: 0 0 4px;
+	line-height: 1.5;
+}
+.shelfwright-field.is-saving {
+	opacity: 0.6;
+}
+.shelfwright-field__unsaved {
+	margin: 6px 0 0;
+	color: #b32d2e;
+}
+
+/* Folder filter in media dialogs */
+.media-modal .shelfwright-filter {
+	max-width: 200px;
+}
+
+@media (max-width: 782px) {
+	.shelfwright-layout {
+		display: block;
+	}
+	.shelfwright-layout > .wrap {
+		margin-left: 0;
+	}
+	.shelfwright-tree {
+		position: static;
+		width: auto;
+		max-height: 300px;
+		margin: 10px 10px 0 0;
+	}
+	.shelfwright-resize {
+		display: none;
+	}
+	.shelfwright-more {
+		opacity: 1;
+	}
+}
