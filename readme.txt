@@ -4,7 +4,7 @@ Tags: media library, folders, media folders, media categories, organize media
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.9
+Stable tag: 1.0.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -101,6 +101,9 @@ Yes. Folders use WordPress' own taxonomy tables and indexes, and imports run in 
 6. The Folder gallery block: the images of a folder on a page.
 
 == Changelog ==
+
+= 1.0.10 =
+* Seven days after activation (or after updating to this version), and only when the site has at least one folder, administrators see one request for a review on WordPress.org on the Media Library, Media → Folders and the Plugins screen: "Leave a review" (opens WordPress.org in a new tab), "Maybe later" (hidden for 30 days) or "Don't ask again". The choice is stored for the site and nothing is sent anywhere.
 
 = 1.0.9 =
 * Moving files between folders (dragging, bulk moves, the folder boxes in the attachment details and WordPress's own attachment form): the new folder is added first and read back from the database; the file leaves its old folders only when the new one is really there. A move whose new folder could not be saved keeps the file in all its old folders (also with subfolders shown) and is reported with the names of the files; a file that got the new folder but could not leave the old one is reported as such.

@@ -58,6 +58,7 @@ function shelfwright_uninstall_site() {
 	delete_option( 'shelfwright_settings' );
 	delete_option( 'shelfwright_flush' );
 	delete_option( 'shelfwright_imported' );
+	delete_option( 'shelfwright_review_notice' );
 	delete_transient( 'shelfwright_sources' );
 	// Import progress and kept failures (one option per source; transients before 1.0.8), what each attachment
 	// form saved last, failed-save notices, and locks left by a request that died.
