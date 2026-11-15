@@ -4,7 +4,7 @@ Tags: media library, folders, media folders, media categories, organize media
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.10
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,6 +30,19 @@ Enhanced Media Library has not been updated since July 2024, and its filters no 
 
 Shelfwright finds the folders of **FileBird**, **Real Media Library**, **Media Library Folders**, **Folders**, **HappyFiles**, **WP Media Folder**, **Wicked Folders** and **Media Library Assistant**, and imports them with one click, subfolders and all. The other plugin's data is only read, never changed, so you can try Shelfwright without risk.
 
+= Files already on your server? =
+
+**Media → Import from server** adds files that are already on the server (put there by FTP, restored from a backup, or left by another tool) to the Media Library, and turns their folders into Shelfwright folders with the same structure.
+
+* **Nothing is copied or changed.** Files inside the uploads folder are registered where they are. Only the file types WordPress allows are imported, and files that are already in the Media Library are skipped.
+* **The site owner decides which folders can be read:** the uploads folder, plus any folder listed in the `SHELFWRIGHT_IMPORT_ROOTS` constant in wp-config.php (or added with the `shelfwright_import_roots` filter). You choose a folder inside those. Paths are checked, symbolic links are never followed, and only administrators can use it.
+* **You see what will happen first:** how many files and folders would be imported, and what is skipped and why.
+* **Folders outside the uploads folder** can only be imported by copying the files into uploads, and only when you tick a box that says so. The originals stay where they are.
+* **It can be stopped and continued.** Progress is kept on the server, and thumbnails and file details are made in small batches, so large folders do not run into time limits.
+* **Failures are listed, never skipped:** every file that could not be added, put into its folder or given thumbnails is shown with the reason, with Retry and a CSV list.
+
+Coming from Add From Server? Import the folder with the option to also put files that are already in the Media Library into the folders, and they get the structure they never had.
+
 = Features =
 
 * **Folder tree** beside the Media Library, in grid and list view, with file counts, "All files" and "In no folder".
@@ -39,6 +52,7 @@ Shelfwright finds the folders of **FileBird**, **Real Media Library**, **Media L
 * **One file, several folders**: a logo can be in "Brand" and in "Press kit" at the same time, without a copy.
 * **Folder filter in the editor's media dialogs**, laid out for WordPress 7.
 * **Folder checkboxes** in the attachment details, a Folders column and a folder filter in list view.
+* **Import from server**: files that are already on the server, with their folders, without copying them.
 * **Folder gallery block**: show the images of a folder; images you add later appear automatically. Also `[gallery folder="logos"]`.
 * **Keyboard and screen reader friendly**: the tree follows the WAI-ARIA tree pattern (arrow keys, Enter, F2, Delete, Shift+F10).
 * **Your files never move.** Folders are virtual, so URLs, links and image sizes stay exactly as they are.
@@ -87,6 +101,26 @@ They stay, so you can reinstall or switch back to Enhanced Media Library. If you
 
 Anyone who can upload files can create, rename and fill folders. Deleting folders needs an Editor or Administrator.
 
+= How do I add files that are already on my server (uploaded by FTP)? =
+
+Open **Media → Import from server**, choose the folder, check the count and click **Import**. The files are registered where they are, and the sub-folders become folders in the tree. Folders you want to import from outside the uploads folder have to be allowed by the site owner first (see the next question).
+
+= Which server folders can be imported? =
+
+The uploads folder, and folders the site owner lists in wp-config.php: `define( 'SHELFWRIGHT_IMPORT_ROOTS', array( '/home/example/ftp-incoming' ) );` (absolute paths; use `'Label' => '/path'` to give a folder a name), or with the `shelfwright_import_roots` filter. Nothing else can be read, however the address is written, and symbolic links are never followed.
+
+= Does the import move, copy or change my files? =
+
+Files inside the uploads folder are registered where they are: no copy, no move, no rename. WordPress makes thumbnails next to them, as for any upload; originals of large pictures are not scaled or rotated. Files in a folder outside uploads are copied into uploads/server-import only if you tick the box that asks for it; the originals stay.
+
+= What is not imported? =
+
+Types WordPress does not allow (PHP, scripts, SVG unless your site allows it) and files whose content does not match their name, empty files, hidden files (names starting with a dot), symbolic links, resized copies WordPress made of another file, files that are already in the Media Library, and names with `#`, `?` or `%` or invalid text (they would break the file's web address). The count before the import lists each group.
+
+= Can I run the import again? =
+
+Yes. Files that are already in the Media Library are skipped, so only new files are added, into the folders that match. Tick "Also put the files that are already in the Media Library into these folders" to give older files their folders.
+
 = Does it work with large libraries? =
 
 Yes. Folders use WordPress' own taxonomy tables and indexes, and imports run in batches.
@@ -99,8 +133,19 @@ Yes. Folders use WordPress' own taxonomy tables and indexes, and imports run in 
 4. Folder checkboxes in the attachment details.
 5. One-click import from FileBird and other folder plugins.
 6. The Folder gallery block: the images of a folder on a page.
+7. Media → Import from server: the count before the import, and the folders it will make.
 
 == Changelog ==
+
+= 1.1.0 =
+* New: **Media → Import from server** (administrators). Choose a folder on the server, see how many files and folders would be imported and what is skipped, and import. Files inside the uploads folder are registered where they are, without copying; sub-folders become Shelfwright folders with the same hierarchy, under a folder you choose.
+* Which folders can be read is decided by the site owner: the uploads folder, folders listed in the `SHELFWRIGHT_IMPORT_ROOTS` constant, or added with the `shelfwright_import_roots` filter. Paths are checked one segment at a time and resolved, must stay inside the allowed folder, and symbolic links are never followed. Every route needs the Administrator capability and the REST nonce.
+* Only the file types WordPress allows are imported (the content is checked against the name). Files already in the Media Library, resized copies WordPress made, hidden files, empty files, and names that would break a web address are skipped and counted.
+* Folders outside the uploads folder are imported by copying the files into uploads/server-import, only after you tick a box that explains it; the originals are never touched and an existing file is never overwritten.
+* Resumable: progress is saved on the server after every step, so the page can be closed and the import continued later. Folders are walked in name order and the position is a file name, so files added or removed while it is paused are neither skipped nor read twice. Thumbnails and file details are made in small batches; WordPress does not scale or rotate the originals.
+* Nothing that fails is passed over: a file that cannot be added, put into its folder or given thumbnails is kept, listed with the reason (all of them, with a CSV download), and the import is not reported as finished until Retry has written them or you choose "Finish without them".
+* Importing a folder again adds only new files. An option puts files that are already in the Media Library into the matching folders (for sites coming from Add From Server).
+* Deleting the plugin also removes the import records and file markers.
 
 = 1.0.10 =
 * Seven days after activation (or after updating to this version), and only when the site has at least one folder, administrators see one request for a review on WordPress.org on the Media Library, Media → Folders and the Plugins screen: "Leave a review" (opens WordPress.org in a new tab), "Maybe later" (hidden for 30 days) or "Don't ask again". The choice is stored for the site and nothing is sent anywhere.

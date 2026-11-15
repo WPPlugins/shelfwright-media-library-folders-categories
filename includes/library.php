@@ -56,6 +56,8 @@ function script_data( $view ) {
 		),
 		'listUrl'  => admin_url( 'upload.php?mode=list' ),
 		'settingsUrl' => admin_url( 'options-media.php#shelfwright-settings' ),
+		// The server import screen, for administrators.
+		'serverUrl' => 'modal' !== $view && current_user_can( 'manage_options' ) ? admin_url( 'upload.php?page=shelfwright-server-import' ) : '',
 		// Set by Shelfwright Pro (shelfwright_script_data below); only hides the line about Pro.
 		'pro'      => false,
 		'proUrl'   => (string) apply_filters( 'shelfwright_pro_url', 'https://karelialabs.gumroad.com/l/shelfwright-pro' ),

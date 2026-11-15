@@ -1,8 +1,9 @@
 <?php
 /**
  * Plugin Name:       Shelfwright – Media Library Folders & Categories
- * Description:       Organize the Media Library into folders: a folder tree beside the library, drag and drop, uploads straight into a folder, filters, bulk moves and folder galleries. Keeps Enhanced Media Library categories as they are, and imports FileBird and Real Media Library folders.
- * Version:           1.0.10
+ * Plugin URI:        https://karelialabs.com/tools/shelfwright
+ * Description:       Organize the Media Library into folders: a folder tree beside the library, drag and drop, uploads straight into a folder, filters, bulk moves and folder galleries. Keeps Enhanced Media Library categories as they are, imports FileBird and Real Media Library folders, and imports server folders with their structure.
+ * Version:           1.1.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            Karelia Labs
@@ -23,7 +24,7 @@ if ( defined( 'SHELFWRIGHT_VERSION' )
 	return;
 }
 
-define( 'SHELFWRIGHT_VERSION', '1.0.10' );
+define( 'SHELFWRIGHT_VERSION', '1.1.0' );
 define( 'SHELFWRIGHT_FILE', __FILE__ );
 define( 'SHELFWRIGHT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SHELFWRIGHT_URL', plugin_dir_url( __FILE__ ) );
@@ -34,4 +35,5 @@ require_once SHELFWRIGHT_DIR . 'includes/rest.php';
 require_once SHELFWRIGHT_DIR . 'includes/library.php';
 require_once SHELFWRIGHT_DIR . 'includes/gallery.php';
 require_once SHELFWRIGHT_DIR . 'includes/import.php';
+require_once SHELFWRIGHT_DIR . 'includes/server-import.php';
 require_once SHELFWRIGHT_DIR . 'includes/review-notice.php';

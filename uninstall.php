@@ -59,11 +59,13 @@ function shelfwright_uninstall_site() {
 	delete_option( 'shelfwright_flush' );
 	delete_option( 'shelfwright_imported' );
 	delete_option( 'shelfwright_review_notice' );
+	delete_option( 'shelfwright_server_sources' );
 	delete_transient( 'shelfwright_sources' );
 	// Import progress and kept failures (one option per source; transients before 1.0.8), what each attachment
 	// form saved last, failed-save notices, and locks left by a request that died.
 	$prefixes = array(
 		'shelfwright_import_',
+		'shelfwright_server_job',
 		'_transient_shelfwright_import_',
 		'_transient_timeout_shelfwright_import_',
 		'_transient_shelfwright_form_',
@@ -77,6 +79,8 @@ function shelfwright_uninstall_site() {
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( $prefix ) . '%' ) );
 	}
 	delete_metadata( 'post', 0, '_shelfwright_ai', '', true );
+	delete_metadata( 'post', 0, '_shelfwright_meta_pending', '', true );
+	delete_metadata( 'post', 0, '_shelfwright_server_source', '', true );
 	delete_metadata( 'post', 0, '_shelfwright_ai_pending', '', true );
 	delete_metadata( 'post', 0, '_shelfwright_upload_error', '', true );
 

@@ -282,6 +282,9 @@
 		const hint = h( 'p', { class: 'shelfwright-hint', text: data.can.assign ? ( S.drag === 'move' ? __( 'Drag files onto a folder to move them there. Hold Ctrl or Alt to copy.', 'shelfwright-media-library-folders-categories' ) : __( 'Drag files onto a folder to add them to it.', 'shelfwright-media-library-folders-categories' ) ) : '' } );
 		const resize = h( 'div', { class: 'shelfwright-resize', 'aria-hidden': 'true', title: __( 'Drag to resize', 'shelfwright-media-library-folders-categories' ) } );
 		el.append( head, tools, search, list, hint, resize );
+		if ( data.serverUrl ) {
+			el.insertBefore( h( 'p', { class: 'shelfwright-tree__server' }, h( 'a', { href: data.serverUrl, text: __( 'Import files from the server', 'shelfwright-media-library-folders-categories' ) } ) ), search );
+		}
 		// One quiet line about Pro, inside Shelfwright's own panel; closing it hides it for good in this browser.
 		if ( ! data.pro && data.proUrl && ! store.get( 'pro-hidden', false ) && data.view !== 'modal' ) {
 			const pro = h(

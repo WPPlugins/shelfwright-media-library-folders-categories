@@ -1,0 +1,77 @@
+/* Shelfwright: Media → Import from server. */
+.shelfwright-server {
+	max-width: 880px;
+}
+.shelfwright-server__card {
+	margin: 16px 0;
+	padding: 4px 18px 12px;
+	border: 1px solid #c3c4c7;
+	border-left: 4px solid #2271b1;
+	background: #fff;
+}
+.shelfwright-server__card h2 {
+	margin: 14px 0 8px;
+	font-size: 16px;
+}
+.shelfwright-server__crumbs {
+	margin: 8px 0;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+.shelfwright-server__dirs {
+	max-height: 320px;
+	margin: 8px 0;
+	padding: 6px 10px;
+	overflow: auto;
+	border: 1px solid #dcdcde;
+	background: #f6f7f7;
+	columns: 2 240px;
+}
+.shelfwright-server__dirs li {
+	margin: 0 0 4px;
+	break-inside: avoid;
+	overflow-wrap: anywhere;
+}
+.shelfwright-server__big {
+	font-size: 15px;
+	font-weight: 600;
+}
+.shelfwright-server__skips,
+.shelfwright-server__sources {
+	margin: 8px 0 8px 18px;
+	list-style: disc;
+}
+.shelfwright-server__sources li {
+	margin-bottom: 8px;
+}
+.shelfwright-server__bar {
+	display: block;
+	width: 100%;
+	height: 18px;
+}
+.shelfwright-server__error {
+	color: #8a2424;
+}
+.shelfwright-server__failures {
+	max-height: 220px;
+	margin: 0 0 6px 18px;
+	overflow: auto;
+	list-style: disc;
+	color: #8a2424;
+	font-size: 12px;
+	overflow-wrap: anywhere;
+}
+.shelfwright-server__more {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+.shelfwright-server__actions {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+.shelfwright-server .notice.inline {
+	margin: 10px 0;
+}

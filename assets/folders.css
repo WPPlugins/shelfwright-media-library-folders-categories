@@ -241,6 +241,11 @@ li[aria-expanded="true"] > .shelfwright-row .shelfwright-caret::before {
 	font-weight: 400;
 }
 
+.shelfwright-tree__server {
+	margin: 0 4px 6px;
+	font-size: 12px;
+}
+
 /* Import from another plugin */
 .shelfwright-import {
 	width: 100%;
