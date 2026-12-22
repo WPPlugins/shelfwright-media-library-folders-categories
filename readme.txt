@@ -2,9 +2,9 @@
 Contributors: karelialabs
 Tags: media library, folders, media folders, media categories, organize media
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -136,6 +136,13 @@ Yes. Folders use WordPress' own taxonomy tables and indexes, and imports run in 
 7. Media → Import from server: the count before the import, and the folders it will make.
 
 == Changelog ==
+
+= 1.1.1 =
+* Attachment details: a folder you have just created, renamed, moved or deleted now shows in the folder checkboxes at once. Before, the list stayed as it was until the page was loaded again.
+* With "Show files in subfolders too", the message after taking files out of a folder says that they left its subfolders as well.
+* Attachment details: every folder checkbox now lines up with its name.
+* Media → Edit: the folder checkboxes are now one per line, with subfolders indented. Before, they ran together on one line.
+* Tested with WordPress 7.2.
 
 = 1.1.0 =
 * New: **Media → Import from server** (administrators). Choose a folder on the server, see how many files and folders would be imported and what is skipped, and import. Files inside the uploads folder are registered where they are, without copying; sub-folders become Shelfwright folders with the same hierarchy, under a folder you choose.

@@ -85,10 +85,16 @@
 		state.current = 'all';
 	}
 	const listeners = [];
+	// Folders this page knows or has known, and whether its tree has come from the server again since the page
+	// opened: the folder checkboxes of a file (syncBox) may have been drawn before or after that.
+	const seenFolders = new Set( state.folders.map( ( f ) => f.id ) );
+	let treeIsNew = false;
 	function setTree( payload ) {
 		if ( payload && payload.folders ) {
 			state.folders = payload.folders;
 			state.totals = payload.totals || state.totals;
+			payload.folders.forEach( ( f ) => seenFolders.add( f.id ) );
+			treeIsNew = true;
 			listeners.forEach( ( f ) => f() );
 		}
 		return payload;
@@ -225,8 +231,10 @@
 				const n = res.done || 0;
 				let msg;
 				if ( mode === 'remove' ) {
+					// With the subfolders' files in the view, the server takes the files out of those folders too.
+					const deep = from && S.subfolders && childrenOf( from ).length;
 					msg = from
-						? sprintf( _n( 'Took %1$d file out of “%2$s”.', 'Took %1$d files out of “%2$s”.', n, 'shelfwright-media-library-folders-categories' ), n, folderLabel( from ) )
+						? sprintf( deep ? _n( 'Took %1$d file out of “%2$s” and its subfolders.', 'Took %1$d files out of “%2$s” and its subfolders.', n, 'shelfwright-media-library-folders-categories' ) : _n( 'Took %1$d file out of “%2$s”.', 'Took %1$d files out of “%2$s”.', n, 'shelfwright-media-library-folders-categories' ), n, folderLabel( from ) )
 						: sprintf( _n( 'Took %d file out of every folder.', 'Took %d files out of every folder.', n, 'shelfwright-media-library-folders-categories' ), n );
 				} else if ( mode === 'move' ) {
 					msg = sprintf( _n( 'Moved %1$d file to “%2$s”.', 'Moved %1$d files to “%2$s”.', n, 'shelfwright-media-library-folders-categories' ), n, folderLabel( Number( target ) ) );
@@ -1281,6 +1289,77 @@
 			} );
 		} );
 	}
+	// Every folder once, each under its parent, with its depth: the same list as tree_options() in PHP.
+	function folderRows() {
+		const ids = new Set( state.folders.map( ( f ) => f.id ) );
+		const kids = new Map();
+		state.folders.forEach( ( f ) => {
+			const parent = ids.has( f.parent ) ? f.parent : 0;
+			if ( ! kids.has( parent ) ) {
+				kids.set( parent, [] );
+			}
+			kids.get( parent ).push( f );
+		} );
+		const rows = [];
+		const done = new Set();
+		const walk = ( parent, depth ) => ( kids.get( parent ) || [] ).forEach( ( f ) => {
+			if ( ! done.has( f.id ) ) {
+				done.add( f.id );
+				rows.push( { id: f.id, name: f.name, depth } );
+				walk( f.id, depth + 1 );
+			}
+		} );
+		walk( 0, 0 );
+		return rows;
+	}
+	// The checkboxes are drawn on the server, and WordPress keeps that HTML with the file until the page is loaded
+	// again: a folder made, renamed, moved or deleted since then would be missing or still there. Draws the list
+	// again from the tree when it differs.
+	function syncBox( box ) {
+		const labels = Array.from( box.querySelectorAll( 'label' ) );
+		const have = labels.map( ( l ) => ( {
+			id: Number( ( l.querySelector( 'input' ) || {} ).value ),
+			name: l.textContent.trim(),
+			depth: Math.round( ( parseFloat( l.style.marginLeft ) || 0 ) / 12 ),
+		} ) );
+		const want = folderRows();
+		if ( want.length === have.length && want.every( ( f, i ) => f.id === have[ i ].id && f.name.trim() === have[ i ].name && f.depth === have[ i ].depth ) ) {
+			return;
+		}
+		// The list can also be newer than this page's tree (folders changed in another tab or by another user):
+		// then the tree is fetched first, and setTree() comes back here.
+		const unknown = have.filter( ( f ) => ! seenFolders.has( f.id ) );
+		if ( ! treeIsNew || unknown.length ) {
+			api( '/folders' ).then( ( res ) => {
+				unknown.forEach( ( f ) => seenFolders.add( f.id ) );
+				setTree( res );
+			}, () => {} );
+			return;
+		}
+		const focused = box.contains( document.activeElement ) ? Number( document.activeElement.value ) : 0;
+		const top = box.scrollTop;
+		const mine = idList( box.dataset.folders );
+		labels.forEach( ( l ) => l.remove() );
+		box.querySelectorAll( 'p.description' ).forEach( ( p ) => p.remove() );
+		const rows = want.map( ( f ) => {
+			// No name: this script saves the boxes itself (see watchFolderFields).
+			const input = h( 'input', { type: 'checkbox', value: f.id } );
+			input.checked = mine.includes( f.id );
+			const label = h( 'label', {}, input, ' ' + f.name );
+			label.style.marginLeft = 12 * f.depth + 'px';
+			return label;
+		} );
+		box.prepend( ...( rows.length ? rows : [ h( 'p', { class: 'description', text: __( 'No folders yet. Create one in the folder tree.', 'shelfwright-media-library-folders-categories' ) } ) ] ) );
+		box.scrollTop = top;
+		if ( focused ) {
+			const again = box.querySelector( 'input[type="checkbox"][value="' + focused + '"]' );
+			if ( again ) {
+				again.focus( { preventScroll: true } );
+			}
+		}
+		paintFolders( Number( box.dataset.id ) );
+	}
+	listeners.push( () => document.querySelectorAll( '.shelfwright-field' ).forEach( syncBox ) );
 	// Puts a details view in line with its job: the selection the user made, the saving state and any error.
 	// Without a job, a view drawn from an old copy of the form gets the folders the server reported last.
 	function paintFolders( id ) {
@@ -1483,6 +1562,7 @@
 					boxes.forEach( ( b ) => {
 						// This script saves the boxes itself; without names, WordPress's own form save leaves them alone.
 						b.querySelectorAll( 'input[name]' ).forEach( ( i ) => i.removeAttribute( 'name' ) );
+						syncBox( b );
 						paintFolders( Number( b.dataset.id ) );
 					} );
 				} ) );
@@ -1490,6 +1570,7 @@
 		}
 		document.querySelectorAll( '.shelfwright-field' ).forEach( ( b ) => {
 			b.querySelectorAll( 'input[name]' ).forEach( ( i ) => i.removeAttribute( 'name' ) );
+			syncBox( b );
 			paintFolders( Number( b.dataset.id ) );
 		} );
 	}

@@ -395,12 +395,19 @@ body.shelfwright-dragging .uploader-window {
 .shelfwright-field {
 	max-height: 190px;
 	overflow: auto;
-	padding: 4px 0;
+	padding: 4px 3px;
 }
+/* Each box on the middle of its name. WordPress puts 8px above checkboxes in media dialogs, hence [data-id]. */
 .shelfwright-field label {
-	display: block;
+	display: flex;
+	align-items: center;
+	gap: 6px;
 	margin: 0 0 4px;
 	line-height: 1.5;
+}
+.shelfwright-field[data-id] label input[type="checkbox"] {
+	flex: none;
+	margin: 0;
 }
 .shelfwright-field.is-saving {
 	opacity: 0.6;

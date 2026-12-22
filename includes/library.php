@@ -103,6 +103,19 @@ add_action(
 	}
 );
 
+/**
+ * Media → Edit shows the same folder boxes. WordPress's own form saves them there, so only the styles are needed.
+ */
+add_action(
+	'admin_enqueue_scripts',
+	function ( $hook ) {
+		$screen = get_current_screen();
+		if ( 'post.php' === $hook && $screen && 'attachment' === $screen->post_type ) {
+			wp_enqueue_style( 'shelfwright' );
+		}
+	}
+);
+
 /*
  * Every media dialog gets the folder script, also with the folder filter switched off (the script then only
  * handles the folder boxes in the attachment details) and on the front end: the script saves each tick as
